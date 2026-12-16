@@ -4,7 +4,7 @@ import { resolve, extname } from 'node:path';
 import { createIntake } from './intake.js';
 const dev = process.argv.includes('--dev');
 const intake = createIntake({ dbPath: process.env.INTAKE_DB_PATH, token: process.env.INTAKE_STAFF_TOKEN, origin: process.env.PUBLIC_ORIGIN });
-const vite = dev ? await (await import('vite')).createServer({ server: { middlewareMode: true }, appType: 'spa' }) : null;
+const vite = dev ? await (await import('vite')).createServer({ server: { middlewareMode: true, hmr: process.env.LOCAL_DEMO === '1' ? false : undefined }, appType: 'spa' }) : null;
 const root = resolve('dist');
 const server = createServer(async (req, res) => {
   if (await intake.handler(req, res)) return;
@@ -23,4 +23,4 @@ const server = createServer(async (req, res) => {
 });
 server.requestTimeout = 15000;
 server.headersTimeout = 10000;
-server.listen(Number(process.env.PORT || 3000), '0.0.0.0');
+server.listen(Number(process.env.PORT || 3000), process.env.HOST || '0.0.0.0');
