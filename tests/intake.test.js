@@ -29,3 +29,12 @@ test('private receipt, validation, rate limit, persistence, unavailable storage'
   await app.close(); app = await start({}); assert.equal((await post(valid)).status,503);
  } finally { await app.close(); rmSync(dir,{recursive:true,force:true}); }
 });
+
+test('callback phone pattern works with HTML Unicode sets', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const [, pattern] = html.match(/<input[^>]*name="phone"[^>]*pattern="([^"]+)"/);
+  const phone = new RegExp('^(?:' + pattern + ')$', 'v');
+  assert.ok(phone.test('+1 (202) 555-0123'));
+  assert.ok(!phone.test('not a phone'));
+});
